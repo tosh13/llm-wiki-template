@@ -46,7 +46,9 @@ case "${1:-}" in
 EOF
     plutil -lint "$PLIST" >/dev/null
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
-    launchctl bootstrap "$DOMAIN" "$PLIST"
+    # bootout は非同期で、外れ終わる前の bootstrap は `Bootstrap failed: 5: Input/output error` で落ち、登録が外れたまま止まる。外れ終わるのを待ってから登録する
+    for _ in $(seq 1 30); do launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1 || break; sleep 1; done
+    launchctl bootstrap "$DOMAIN" "$PLIST" || { sleep 2; launchctl bootstrap "$DOMAIN" "$PLIST"; }
     echo "登録した: ${LABEL}（30分ごと。python3 は ${PY}）"
     ;;
   status)
