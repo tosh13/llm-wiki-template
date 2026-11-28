@@ -1,6 +1,6 @@
 # LLM Wiki 連携
 
-個人用知識ベース `~/llm-wiki/` を Karpathy パターンで維持管理する。スキーマの正本は llm-wiki-template の `schema/CLAUDE.md`（`~/.claude/llm-wiki-template/schema/CLAUDE.md`）。`~/.claude/llm-wiki-template` は clone の実体（端末により `~/Projects/llm-wiki-template` や `~/Projects/tosh13/llm-wiki-template`）を指す別名で、claude-toolkit の `install.py` が毎回張り直す。vault 側には schema を置かない。写しが残っていても `install.py` が `log/` へ移す。
+個人用知識ベース `~/llm-wiki/` を Karpathy パターンで維持管理する。スキーマの正本は llm-wiki-template の `schema/AGENTS.md`（`~/.claude/llm-wiki-template/schema/AGENTS.md`）。`~/.claude/llm-wiki-template` は clone の実体（端末により `~/Projects/llm-wiki-template` や `~/Projects/tosh13/llm-wiki-template`）を指す別名で、claude-toolkit の `install.py` が毎回張り直す。vault 側には schema を置かない。写しが残っていても `install.py` が `log/` へ移す。
 **Claude Code は全プロジェクトの作業中、以下を自律的に行う。ユーザーへの確認は不要。**
 
 ## 人物情報の取り扱い

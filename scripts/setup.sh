@@ -194,7 +194,7 @@ elif [ "$DRY_RUN" = "0" ]; then
         cat > "$VAULT_PATH/local-notes.md" <<'EOF'
 # ローカルメモ
 
-運用規約（llm-wiki-template の `schema/CLAUDE.md`）が vault 直下のこのファイルを読む。
+運用規約（llm-wiki-template の `schema/AGENTS.md`）が vault 直下のこのファイルを読む。
 gitに含まれないので、自分の環境固有の追加指示や将来Ingest候補の優先度を書ける。
 
 ## 例: 将来のIngest候補

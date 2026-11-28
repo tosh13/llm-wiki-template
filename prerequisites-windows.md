@@ -2,7 +2,7 @@
 
 このテンプレートは macOS + iCloud Drive を前提に作られている（`prerequisites.md`・`scripts/setup.sh` は macOS 用）。Windows で構築する場合の読み替えと、手動セットアップ手順をここにまとめる。
 
-中核（`schema/CLAUDE.md`・`schema/LLM-WIKI.md`・`seed/` の概念ページ・`prompts/handoff-prompt.md`・`story/design-rationale.md`）はただの markdown で OS 非依存。書き換わるのは「同期基盤」「symlink」「パス」「セットアップスクリプト」の4点だけである。
+中核（`schema/AGENTS.md`・`schema/LLM-WIKI.md`・`seed/` の概念ページ・`prompts/handoff-prompt.md`・`story/design-rationale.md`）はただの markdown で OS 非依存。書き換わるのは「同期基盤」「symlink」「パス」「セットアップスクリプト」の4点だけである。
 
 ## macOS版からの読み替え早見
 
@@ -101,7 +101,7 @@ elseif (-not (Select-String -Path $g -Pattern '^@LLM-WIKI\.md\s*$' -Quiet)) {
 }
 ```
 
-運用規約（`$Template\schema\CLAUDE.md`）は vault に置かない。clone したこのファイルが唯一の正本で、`schema\LLM-WIKI.md` がその場所を Claude へ伝える。個人ごとの追加指示を使う場合は、vault 直下に `local-notes.md` を作る（無くても動作する）。
+運用規約（`$Template\schema\AGENTS.md`）は vault に置かない。clone したこのファイルが唯一の正本で、`schema\LLM-WIKI.md` がその場所を Claude へ伝える。個人ごとの追加指示を使う場合は、vault 直下に `local-notes.md` を作る（無くても動作する）。
 
 ## Web Clipper 設定インポート
 
@@ -112,7 +112,7 @@ elseif (-not (Select-String -Path $g -Pattern '^@LLM-WIKI\.md\s*$' -Quiet)) {
 
 ## copy 運用の継続同期
 
-macOS 版は symlink で自動反映するが、Windows は copy 運用にした。コピーが要るのは `LLM-WIKI.md` の1本だけで、運用規約 `schema\CLAUDE.md` は clone したものを直接読むため `git pull` で最新になる。
+macOS 版は symlink で自動反映するが、Windows は copy 運用にした。コピーが要るのは `LLM-WIKI.md` の1本だけで、運用規約 `schema\AGENTS.md` は clone したものを直接読むため `git pull` で最新になる。
 
 ```powershell
 cd $env:USERPROFILE\Projects\llm-wiki-template
@@ -125,7 +125,7 @@ Copy-Item "schema\LLM-WIKI.md" "$env:USERPROFILE\.claude\LLM-WIKI.md" -Force
 ```powershell
 claude --version
 git --version
-Test-Path "$env:USERPROFILE\Projects\llm-wiki-template\schema\CLAUDE.md"
+Test-Path "$env:USERPROFILE\Projects\llm-wiki-template\schema\AGENTS.md"
 Test-Path "$env:USERPROFILE\.claude\LLM-WIKI.md"
 ```
 

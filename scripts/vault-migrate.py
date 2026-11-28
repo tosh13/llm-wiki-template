@@ -10,7 +10,7 @@ claude-toolkit の install.py が、テンプレートを pull した直後に�
 
 - log.md、log-pending.md（2026-09-24 に廃止した作業ログと、その退避先）
 - log(1).md・log 2.md のような名前違い（iCloud for Windows の名前ずれ・Mac の競合形）
-- CLAUDE.md（vault に置いていた schema の古い写し。正本はテンプレートの schema/CLAUDE.md。
+- CLAUDE.md（vault に置いていた schema の古い写し。正本はテンプレートの schema/AGENTS.md。
   写しが残っていると、廃止した運用を指示し続ける）
 
 移し先に同名があれば、名前に時刻を付けて並べる。上書きしない。vault が無い端末、

@@ -80,5 +80,5 @@ python3 "$SCRIPT_DIR/vault-migrate.py" || warn "vault-migrate.py が失敗しま
 
 echo
 ok "===== アップデート完了 ====="
-info "schema/LLM-WIKI.md は symlink 経由で自動更新済み（schema/CLAUDE.md はこのリポジトリが正本なので配置は不要）"
+info "schema/LLM-WIKI.md は symlink 経由で自動更新済み（schema/AGENTS.md はこのリポジトリが正本なので配置は不要）"
 info "次回 claude 起動時から新しい運用規約が反映されます"

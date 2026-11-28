@@ -36,7 +36,7 @@ LLM Wikiはこれと根本的に異なる：
 |---|---|---|
 | Layer 1: Raw Sources | 不変の原資料（記事・論文・PDF・メモ） | LLMはread-only |
 | Layer 2: Wiki | LLM生成のMarkdownファイル群 | LLMが執筆・更新、人間はread-only |
-| Layer 3: Schema (CLAUDE.md) | wikiの構造規約・ワークフロー定義 | 人間とLLMが協同で進化させる |
+| Layer 3: Schema (AGENTS.md) | wikiの構造規約・ワークフロー定義 | 人間とLLMが協同で進化させる |
 
 ## 3オペレーション
 

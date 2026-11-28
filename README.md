@@ -49,7 +49,7 @@ bash ~/Projects/llm-wiki-template/scripts/setup.sh --wire-only
 
 **vault は iCloud 上の1つの実体を全端末で共有する。** 2台目以降で vault の中身を書き換えると、その変更は他の端末へ波及する。`.setup-receipt.json` は `template_root` に端末ごとのパスを持つため、端末間で上書きし合う。
 
-かつては `schema/CLAUDE.md` を vault へ symlink していたが、リンク先がその端末にしか無いパスなので他の端末には壊れたリンクとして降りるか消えた。2026-08-17 に廃止し、運用規約はこのリポジトリの `schema/CLAUDE.md` を唯一の正本とした（既に vault へ置かれている端末は、その `CLAUDE.md` を手で削除してよい）。
+かつては運用規約（当時の名前は `schema/CLAUDE.md`）を vault へ symlink していたが、リンク先がその端末にしか無いパスなので他の端末には壊れたリンクとして降りるか消えた。2026-08-17 に廃止し、運用規約はこのリポジトリの `schema/AGENTS.md` を唯一の正本とした（既に vault へ置かれている端末は、その `CLAUDE.md` を手で削除してよい）。
 
 `--wire-only` はこの端末に必要な配線だけを行う——`~/llm-wiki` の symlink、`~/.claude/LLM-WIKI.md` の symlink、`~/.claude/CLAUDE.md` への `@LLM-WIKI.md` 追記の3つ。vault のディレクトリ・seed・`local-notes.md`・receipt には触れない。
 
@@ -75,7 +75,7 @@ llm-wikiについて教えて
 1. `prerequisites.md` — 必要なアカウントとツール
 2. `story/design-rationale.md` — なぜこの設計になったかの経緯と設計判断の理由
 3. `seed/wiki/concepts/llm-wiki-how-to-use.md` — 日常利用ガイド（Web Clipper・Ingestタイミング・FAQ）
-4. `schema/CLAUDE.md` — wiki 運用の規約。Claude がスキーマの正本として読む
+4. `schema/AGENTS.md` — wiki 運用の規約。Claude がスキーマの正本として読む
 
 ## 継続同期
 
@@ -89,7 +89,7 @@ bash scripts/update.sh
 
 claude-toolkit を入れている端末では、この節の操作は要らない。`install.py` が毎回テンプレートを pull し、`~/.claude/llm-wiki-template`（clone の実体への別名）と `~/.claude/LLM-WIKI.md` を張り直し、`scripts/vault-migrate.py` で vault を現行の schema に合わせる。
 
-`schema/LLM-WIKI.md` は symlink 経由で自動反映される（Windows はコピーなので `install.py` の再実行で反映される）。`schema/CLAUDE.md` はこのリポジトリが正本なので `git pull` だけで最新になる。
+`schema/LLM-WIKI.md` は symlink 経由で自動反映される（Windows はコピーなので `install.py` の再実行で反映される）。`schema/AGENTS.md` はこのリポジトリが正本なので `git pull` だけで最新になる。
 `seed/` の概念ページは新規追加分のみコピー、手動編集済みのものは保護される。
 
 ## ディレクトリ構成
@@ -104,7 +104,7 @@ llm-wiki-template/
 ├── story/
 │   └── design-rationale.md            # 経緯と設計判断の理由
 ├── schema/
-│   ├── CLAUDE.md                      # wiki 運用規約（このファイルが正本）
+│   ├── AGENTS.md                      # wiki 運用規約（このファイルが正本）
 │   └── LLM-WIKI.md                    # ~/.claude/ に symlink される自動Ingest指示
 ├── seed/                              # 初回コピーのみ（以降は手動編集を尊重）
 │   ├── index.md
@@ -140,7 +140,7 @@ python3 scripts/wiki-health.py         # 点検。異常が無ければ何も出
 ```
 
 作業ログ（log.md）は 2026-09-24 に廃止した。理由と、既存の log.md の凍結の仕方は
-`schema/CLAUDE.md`「変更の記録」にある。
+`schema/AGENTS.md`「変更の記録」にある。
 
 索引（`index.md`・`index/entities-<区分>.md`）は生成物で、正本は各ページの frontmatter
 `summary`。索引を手で書くと正本が2本になり、実運用では 354 エントリ中 303 件が
