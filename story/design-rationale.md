@@ -135,7 +135,7 @@ ChatGPT や Gemini で得た成果物を wiki に取り込む導線も、3世代
 
 普通の wiki 運用なら「今日クリップしたから整理しよう」と人間が能動的に動く必要がある。それが続かないから世界中の wiki が墓場になる。この設計では、Claude Code が **全プロジェクトのセッション中に** 自律的に「これは wiki に蓄積すべき情報か」を判断し、必要なら sources/ や wiki/ に書き込む。仕組みはこうだ。
 
-1. `schema/LLM-WIKI.md` に、Ingest 対象の判断基準・Query フロー・コンテキスト効率ルールが書いてある
+1. `schema/LLM-WIKI.md` に、自律的に行うこと・Ingest 対象の判断基準と、wiki に書く前に schema `AGENTS.md` を読む指示が書いてある（Ingest と Query の手順は schema の「Ingestフロー」「Queryフロー」）
 2. このファイルは `setup.sh` によって `~/.claude/LLM-WIKI.md` に **symlink** される
 3. `setup.sh` はさらに `~/.claude/CLAUDE.md`（Claude Code のグローバル設定）末尾に `@LLM-WIKI.md` を追記する。これにより **Claude Code 起動のたびに LLM-WIKI.md の中身がグローバルに読み込まれる**[^import]
 
