@@ -6,7 +6,7 @@
 
 ## 人物情報の取り扱い
 
-人物（本人を含む）の固有情報は `~/.claude/PERSON-PROTOCOL.md` の R1〜R4 を厳守する（SessionStart で提示される。提示が無ければ読む）。要点は、属性を述べる前に正規ローカル記録（entity `wiki/entities/<slug>.md`、組織メンバーの基礎情報は各プロジェクトの一次データ）を必ず読む、人名の漢字・役職を推測しない、機微情報も別ストアに分けず entity に `sensitivity` ラベル付きで集約する、の3つ。
+人物（本人を含む）の固有情報は `~/.claude/PERSON-PROTOCOL.md` を厳守する（SessionStart で提示される。提示が無ければ読む）。要点は、属性を述べる前に正規ローカル記録（entity `wiki/entities/<slug>.md`、組織メンバーの基礎情報は各プロジェクトの一次データ）を必ず読む、人名の漢字・役職を推測しない、機微情報も別ストアに分けず entity に `sensitivity` ラベル付きで集約する、の3つ。
 
 ## Ingest
 
