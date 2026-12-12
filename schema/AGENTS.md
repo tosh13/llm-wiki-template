@@ -10,6 +10,7 @@ Karpathyパターンに基づく3層構造。Claude CodeがWikiを維持管理�
 
 ### Layer 1: sources/ — Raw Sources
 - LLMはread-onlyで扱う。絶対に編集しない
+- 例外は人物の dossier（`sources/handoffs/<日付>-people-research/<slug>-research-dossier.md`）だけで、「ページの大きさ」と「人物の調査結果の置き場」に従って entity の詳細を移すときは、書き足してよい（既存の行は消さない・書き換えない）
 - 取り込んだら、反映したページの「参照元」からそのファイルを指す。この参照が取り込み済みの印になる。取り込まないと決めたものは消す（見送りの台帳は持たない）
 - `clippings/`: Obsidian Web Clipperでクリップしたウェブページ
 - `handoffs/`: 他AIサービス（ChatGPT, Gemini等）からのハンドオフmdファイル
