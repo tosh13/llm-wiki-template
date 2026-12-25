@@ -1,7 +1,7 @@
 # iCloud の詰まりの回復
 
 作成日：2026-09-28
-改訂日：2026-09-28
+改訂日：2026-12-25
 
 vault を iCloud Drive で同期していると、端末によってはページの実体が落ちてこない、名前がずれる、という2つの症状が出る。どちらも自力では直らないので、`scripts/` の3本で機械的に直す。
 
@@ -35,7 +35,7 @@ iCloud for Windows は、他の端末が vault のファイルを削除して作
 
 受信側（殻が残る端末）が詰まりを見つけて依頼し、発信側がそれに応じて作り直す。発信側からは受信側で何が詰まっているか見えないので、読めているページまで作り直さないよう、依頼を起点にしている。本体は `scripts/llm-wiki-rehydrate.py`。
 
-- 受信側：セッション開始のフック `llm-wiki-stuck-report.sh` が `llm-wiki-rehydrate.py report` を裏で起動する。vault の `.md` のうち殻を1件ずつ読みにいき、90 秒で読めないものを vault の `.rehydrate/requests/<端末名>-<時刻>.txt` に書く。報告は3時間に1回までで、自分の依頼が未処理のまま残っていれば出し直さない（24時間で失効）
+- 受信側：セッション開始のフック `llm-wiki-stuck-report.sh` が `llm-wiki-rehydrate.py report` を裏で起動する。vault の `.md` のうち殻を1件ずつ読みにいき、すぐエラーで返ったものは8回まで読み直し、それでも読めないもの（1件90秒まで）を vault の `.rehydrate/requests/<端末名>-<時刻>.txt` に書く。報告は3時間に1回までで、自分の依頼が未処理のまま残っていれば出し直さない（24時間で失効）
 - 発信側：`llm-wiki-rehydrate.py serve` を30分ごとに呼ぶ。依頼に載ったページを読み、バックアップを取り、まとめて削除して2分空け、内容を変えて1回だけ書き戻す。片付いた依頼は消す
 - 内容の変え方：索引（`> 生成 ` の行を持つもの）はその行の末尾に `<!-- rehydrate <時刻> -->` を付ける。`wiki-index.py --check` と `wiki-health.py` はこの行を比較から外しているので、索引の食い違いにならない。それ以外のページは末尾に同じ目印の行を置き、前回の目印は置き換える。どちらも Obsidian では見えない
 - 見送るもの：作り直してから30分以内の依頼（まだ配信の途中とみなす）、読んだあとに他の端末が更新したページ、発信側でも読めないページ（次回に回す。7日で依頼ごと捨てる）、`.md` 以外、vault の外を指すパス
@@ -82,6 +82,8 @@ iCloud for Windows は、他の端末が vault のファイルを削除して作
   "timeout": 15
 }
 ```
+
+`settings.json` を全端末で共有しているときは、端末ごとに登録を分けられない。共有の設定に1つ登録し、発信側では何もせず終わるようにする（`"command"` の先頭に `[ -f "$HOME/Library/LaunchAgents/llm-wiki.rehydrate-serve.plist" ] && exit 0;` を置く）。
 
 確かめるときは `python3 ~/.claude/llm-wiki-template/scripts/llm-wiki-rehydrate.py report --force --dry-run` を打ち、`~/.claude/state/llm-wiki-rehydrate/report.log` の最後の行（殻・読みにいった・読めないの件数）を見る。`--dry-run` を外すと依頼を書く。
 

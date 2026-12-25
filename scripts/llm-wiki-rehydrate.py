@@ -51,6 +51,7 @@ GEN_PREFIX = "> 生成 "
 
 REPORT_INTERVAL = 3 * 3600      # 受信側が報告する最短間隔
 PENDING_TTL = 24 * 3600         # 自分の依頼が未処理のまま残っていても、これを過ぎたら出し直す
+RETRY_WAIT = 5                  # 読み直しの間隔
 GRACE = 30 * 60                 # 作り直してからこの時間内の依頼は、配信待ちとみなして捨てる
 REQUEST_TTL = 7 * 86400         # 処理できないまま残った依頼の寿命
 BACKUP_TTL = 30 * 86400
@@ -155,6 +156,11 @@ def conflicts(p: Path) -> list[str]:
 # ---------------------------------------------------------------- report
 
 
+def quick(err: str) -> bool:
+    """待ち時間の超過でなく、エラーがすぐ返った失敗か。"""
+    return not err.endswith("秒で読み終わらない")
+
+
 def cmd_report(a: argparse.Namespace) -> int:
     vault = a.vault
     if not vault.is_dir():
@@ -185,6 +191,20 @@ def cmd_report(a: argparse.Namespace) -> int:
         data, err = read_with_timeout(p, a.timeout)
         if data is None:
             stuck.append((p.relative_to(vault).as_posix(), err))
+    # すぐエラーで返る殻は、読み直すと取れることがある（失敗は確率的）。作り直しは全端末から
+    # 一度ページを消すので、依頼する前に読み直す。待っても返らない殻は読み直さない
+    for _ in range(a.retries):
+        if time.time() - t0 > a.budget or not any(quick(e) for _, e in stuck):
+            break
+        time.sleep(RETRY_WAIT)
+        rest = []
+        for rel, err in stuck:
+            if quick(err) and time.time() - t0 <= a.budget:
+                data, err = read_with_timeout(vault / rel, a.timeout)
+                if data is not None:
+                    continue
+            rest.append((rel, err))
+        stuck = rest
     log("report", f"殻 {len(shells)} 件、読みにいった {tried} 件、読めない {len(stuck)} 件")
     for rel, err in stuck:
         log("report", f"  読めない: {rel} :: {err}")
@@ -375,6 +395,7 @@ def main() -> int:
                     help="1ファイルを読む待ち時間（秒）。普通の網でも殻の読み出しに30秒余りかかる")
     ap.add_argument("--max-files", type=int, default=80, help="report: 読みにいく殻の上限")
     ap.add_argument("--budget", type=float, default=600, help="report: 全体の持ち時間（秒）")
+    ap.add_argument("--retries", type=int, default=8, help="report: すぐ失敗した殻を読み直す回数")
     ap.add_argument("--wait", type=float, default=120, help="serve: 削除から作成までの間隔（秒）")
     a = ap.parse_args()
     rc = cmd_report(a) if a.mode == "report" else cmd_serve(a)
