@@ -39,7 +39,8 @@ iCloud for Windows は、他の端末が vault のファイルを削除して作
 - 発信側：`llm-wiki-rehydrate.py serve` を30分ごとに呼ぶ。依頼に載ったページを読み、バックアップを取り、まとめて削除して2分空け、内容を変えて1回だけ書き戻す。片付いた依頼は消す
 - 内容の変え方：索引（`> 生成 ` の行を持つもの）はその行の末尾に `<!-- rehydrate <時刻> -->` を付ける。`wiki-index.py --check` と `wiki-health.py` はこの行を比較から外しているので、索引の食い違いにならない。それ以外のページは末尾に同じ目印の行を置き、前回の目印は置き換える。どちらも Obsidian では見えない
 - 見送るもの：作り直してから30分以内の依頼（まだ配信の途中とみなす）、読んだあとに他の端末が更新したページ、発信側でも読めないページ（次回に回す。7日で依頼ごと捨てる）、`.md` 以外、vault の外を指すパス
-- 端末の状態：`~/.claude/state/llm-wiki-rehydrate/` に `report.log`・`serve.log`・作り直しの記録 `recreated.json`・作り直す前の版 `backup/<時刻>/`（30日で消す）を置く。vault には書かない
+- 受信側の記録：`report` は動くたびに、そのときの接続先（手元の IP と、iCloud の本体を配る `cvws.icloud-content.com` の証明書の発行者）と、読めないページとエラーを `report.log` に書き、末尾200行を vault の `.rehydrate/status/<端末名>.log` へ写す。他の端末からはこれを読む。発行者が Apple でなければ、その時点で通信が傍受されている
+- 端末の状態：`~/.claude/state/llm-wiki-rehydrate/` に `report.log`・`serve.log`・作り直しの記録 `recreated.json`・作り直す前の版 `backup/<時刻>/`（30日で消す）を置く
 
 作り直しは削除を伴い、削除は全端末へ伝わる。削除から書き戻しまでの2分間は、他の端末からそのページが見えない。
 

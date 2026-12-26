@@ -4,6 +4,7 @@
   report  受信側（iCloud の実体が落ちてこない端末）で使う。殻のまま読めないページを探し、
           vault の .rehydrate/requests/ へ依頼を1ファイルとして書く。
           セッション開始のフック llm-wiki-stuck-report.sh から裏で呼ばれる。
+          そのときの接続先と結果の記録は .rehydrate/status/<端末名>.log に写し、他の端末から読めるようにする。
   serve   発信側（常時稼働で、vault の実体を読める端末）で使う。依頼を読み、該当ページを
           内容を変えて作り直してから依頼を消す。タスクスケジューラから定期的に呼ぶ。
 
@@ -18,7 +19,7 @@ icloud-stuck-pages.md「機序」。抑制（item_throttled）は
   - それ以外 → 末尾に目印の行 `<!-- rehydrate YYYYMMDDTHHMMSS -->` を置く（前回の目印は置き換える）
 
 端末の状態（最終実行時刻・作り直しの記録・バックアップ・ログ）は
-~/.claude/state/llm-wiki-rehydrate/ に置き、vault（iCloud）には書かない。
+~/.claude/state/llm-wiki-rehydrate/ に置く。vault（iCloud）へ写すのは report.log の末尾だけ。
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ import os
 import re
 import shutil
 import socket
+import ssl
 import sys
 import threading
 import time
@@ -38,6 +40,9 @@ from pathlib import Path
 VAULT = Path.home() / "llm-wiki"
 STATE = Path(os.environ.get("LLM_WIKI_REHYDRATE_STATE") or Path.home() / ".claude" / "state" / "llm-wiki-rehydrate")
 REQ_SUB = Path(".rehydrate") / "requests"
+STATUS_SUB = Path(".rehydrate") / "status"
+STATUS_LINES = 200              # vault へ写す report.log の行数
+CONTENT_HOST = "cvws.icloud-content.com"    # iCloud がファイルの本体を配る先
 SKIP_DIRS = {".rehydrate", ".obsidian", ".trash"}
 
 # Windows: FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS / RECALL_ON_OPEN / OFFLINE
@@ -156,6 +161,41 @@ def conflicts(p: Path) -> list[str]:
 # ---------------------------------------------------------------- report
 
 
+def issuer(der: bytes) -> str:
+    """証明書（DER）の発行者の組織名と名前。発行者は主体者より先に並ぶので、最初の1つを採る。"""
+    out = []
+    for oid in (b"\x06\x03\x55\x04\x0a", b"\x06\x03\x55\x04\x03"):   # O, CN
+        i = der.find(oid)
+        if i >= 0:
+            n = der[i + 6]
+            out.append(der[i + 7: i + 7 + n].decode("utf-8", "replace"))
+    return " / ".join(out) or "不明"
+
+
+def network() -> str:
+    """いまの接続先。発行者が Apple でなければ、iCloud の本体の通信が途中で傍受されている。"""
+    try:
+        with socket.create_connection((CONTENT_HOST, 443), timeout=10) as s:
+            ip = s.getsockname()[0]
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE     # 傍受された証明書も読むため、検証しない
+            with ctx.wrap_socket(s, server_hostname=CONTENT_HOST) as t:
+                return f"手元の IP {ip}、{CONTENT_HOST} の証明書の発行者 {issuer(t.getpeercert(True) or b'')}"
+    except OSError as e:
+        return f"{CONTENT_HOST} につながらない（{type(e).__name__}: {e}）"
+
+
+def publish_log(vault: Path) -> None:
+    """report.log の末尾を vault へ写す。前回写してから記録が増えていなければ何もしない。"""
+    src, dst = STATE / "report.log", vault / STATUS_SUB / f"{host()}.log"
+    if not src.exists() or (dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime):
+        return
+    lines = src.read_text(encoding="utf-8").splitlines()[-STATUS_LINES:]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def quick(err: str) -> bool:
     """待ち時間の超過でなく、エラーがすぐ返った失敗か。"""
     return not err.endswith("秒で読み終わらない")
@@ -180,6 +220,7 @@ def cmd_report(a: argparse.Namespace) -> int:
             log("report", f"未処理の依頼が残っているので出さない: {mine[0].name}")
             return 0
 
+    log("report", f"接続先: {network()}")
     t0 = time.time()
     shells = [p for p in iter_pages(vault) if is_shell(p)]
     stuck: list[tuple[str, str]] = []
@@ -399,6 +440,8 @@ def main() -> int:
     ap.add_argument("--wait", type=float, default=120, help="serve: 削除から作成までの間隔（秒）")
     a = ap.parse_args()
     rc = cmd_report(a) if a.mode == "report" else cmd_serve(a)
+    if a.mode == "report" and a.vault.is_dir() and not a.dry_run:
+        publish_log(a.vault)
     if sys.stdout:          # pythonw（タスクスケジューラ）では None
         sys.stdout.flush()
     os._exit(rc)        # 読み出しで止まったスレッドを待たずに終える
