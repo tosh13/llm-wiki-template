@@ -1,7 +1,7 @@
 # iCloud の詰まりの回復
 
 作成日：2026-09-28
-改訂日：2026-12-25
+改訂日：2026-12-27
 
 vault を iCloud Drive で同期していると、端末によってはページの実体が落ちてこない、名前がずれる、という2つの症状が出る。どちらも自力では直らないので、`scripts/` の3本で機械的に直す。
 
@@ -98,7 +98,7 @@ bash ~/.claude/llm-wiki-template/scripts/llm-wiki-serve-launchd.sh install
 bash ~/.claude/llm-wiki-template/scripts/llm-wiki-serve-launchd.sh status
 ```
 
-`status` の `last exit code = 0` と、`~/.claude/state/llm-wiki-rehydrate/serve.log` の最後の行を見る。依頼が無い回は何も書かない。launchd から起動したジョブが iCloud の vault を読めることは、2026-09-28 に依頼1件の `--dry-run` で確かめた。
+`status` の `last exit code = 0` と、`~/.claude/state/llm-wiki-rehydrate/serve.log` の最後の行を見る。依頼が無い回は何も書かない。`serve.log` に `Resource deadlock avoided` が続くときは、登録が古く、未取得の依頼を取り寄せる設定（`MaterializeDatalessFiles`）が入っていない。`install` をやり直す。
 
 Windows では PowerShell で次を実行する。iCloud for Windows はサインインしている間しか同期しないので、ログオン中だけ動く設定にしている。
 

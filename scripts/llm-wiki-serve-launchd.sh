@@ -6,6 +6,7 @@
 #   bash llm-wiki-serve-launchd.sh uninstall   # やめる
 #
 # 発信側は vault ごとに1台だけにする。選び方は icloud-stuck-pages.md「発信側の条件」。
+# MaterializeDatalessFiles が無いと、launchd のジョブは未取得の依頼を取り寄せられず Resource deadlock avoided で読めない。
 # ログは ~/.claude/state/llm-wiki-rehydrate/ の serve.log（本体が書く）と launchd.log（異常終了の出力）。
 set -euo pipefail
 
@@ -39,6 +40,7 @@ case "${1:-}" in
   <key>StartInterval</key><integer>1800</integer>
   <key>RunAtLoad</key><true/>
   <key>ProcessType</key><string>Background</string>
+  <key>MaterializeDatalessFiles</key><true/>
   <key>StandardOutPath</key><string>${STATE}/launchd.log</string>
   <key>StandardErrorPath</key><string>${STATE}/launchd.log</string>
 </dict>
