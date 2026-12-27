@@ -15,6 +15,7 @@ import argparse
 import os
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib.util
@@ -140,13 +141,14 @@ def check(vault: str) -> tuple[list[str], list[str]]:
     src = os.path.join(vault, "sources")
     for root, _, fs in os.walk(src):
         targets |= {os.path.splitext(f)[0] for f in fs if f.endswith(".md")}
+    targets = {unicodedata.normalize("NFC", t) for t in targets}
     dead: list[str] = []
     for p in pages:
         body = re.sub(r"```.*?```", "", p.body, flags=re.S)
         body = re.sub(r"`[^`\n]*`", "", body)
         for m in LINK_RE.finditer(body):
             t = m.group(1).strip()
-            if t and t not in targets and not t.startswith(("http", "~", "/")):
+            if t and unicodedata.normalize("NFC", t) not in targets and not t.startswith(("http", "~", "/")):
                 dead.append(f"{p.slug} → [[{t}]]")
     if dead:
         # 多くは「まだ作っていない人物・案件へのリンク」で、誤りではなく作成候補。
@@ -184,14 +186,17 @@ def check(vault: str) -> tuple[list[str], list[str]]:
             path = os.path.join(vault, name)
             if os.path.exists(path):
                 blob += open(path, encoding="utf-8").read()
+        # ファイル名と本文で濁点などの合成・分解が違っても同じ参照として扱う。
+        names = unicodedata.normalize("NFC", blob)
         un = []
         for root, _, fs in os.walk(src_dir):
             for f in fs:
                 if f.startswith("."):
                     continue
                 path = os.path.join(root, f)
-                stem = os.path.splitext(f)[0]
-                if stem in blob or f in blob:
+                name = unicodedata.normalize("NFC", f)
+                stem = os.path.splitext(name)[0]
+                if stem in names or name in names:
                     continue
                 # clipping は本文の URL で引かれていることがある（Web Clipper が
                 # frontmatter に source: を入れる）。ファイル名だけを見ると、
@@ -199,7 +204,8 @@ def check(vault: str) -> tuple[list[str], list[str]]:
                 url = ""
                 if f.endswith(".md"):
                     try:
-                        head = open(path, encoding="utf-8", errors="replace").read(2000)
+                        with open(path, encoding="utf-8", errors="replace") as source:
+                            head = source.read(2000)
                         m = re.search(r"^source:\s*\"?(\S+?)\"?\s*$", head, re.M)
                         url = m.group(1) if m else ""
                     except OSError:
